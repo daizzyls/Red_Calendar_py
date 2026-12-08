@@ -1,19 +1,18 @@
-import sys
 import datetime
-from datetime import date , timedelta 
-import calendar
-from PySide6.QtCore import Qt 
+import sys
+from datetime import date, timedelta
+
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QVBoxLayout , 
-    QWidget , 
-    QLabel , 
-    QApplication , 
-    QMainWindow , 
-    QGridLayout , 
+    QApplication,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
     QPushButton,
     QSizePolicy,
     QVBoxLayout,
-    QHBoxLayout,
+    QWidget,
 )
 
 days_week = ["Mon" , "Tue" , "Wed" , "Thu" , "Fri" , "Sat" , "Sun"]
