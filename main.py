@@ -1,18 +1,19 @@
-import datetime
 import sys
-from datetime import date, timedelta
-
-from PySide6.QtCore import Qt
+import datetime
+from datetime import date , timedelta 
+import calendar
+from PySide6.QtCore import Qt 
 from PySide6.QtWidgets import (
-    QApplication,
-    QGridLayout,
-    QHBoxLayout,
-    QLabel,
-    QMainWindow,
+    QVBoxLayout , 
+    QWidget , 
+    QLabel , 
+    QApplication , 
+    QMainWindow , 
+    QGridLayout , 
     QPushButton,
     QSizePolicy,
     QVBoxLayout,
-    QWidget,
+    QHBoxLayout,
 )
 
 days_week = ["Mon" , "Tue" , "Wed" , "Thu" , "Fri" , "Sat" , "Sun"]
@@ -59,14 +60,14 @@ class MonthMatrix():
 
         for row in range (len(current_matrix)):
             for col in range (7):
-                if(current_matrix[row][col] == None):
+                if(current_matrix[row][col] == 0):
                     current_matrix[row][col] = next_matrix[0][col]
 
         
         return current_matrix
 
     @staticmethod
-    def getMonthMatrix(year : int , month : int , fill_value = None):
+    def getMonthMatrix(year : int , month : int , fill_value = 0):
 
         current = date(year , month , 1) # get first day of month
         week = [fill_value] * current.weekday() # fill the week with empty blocks that are days from the previous month
@@ -89,11 +90,17 @@ class MonthMatrix():
 class ShowMAY(QWidget):
     def __init__(self):
         super().__init__()
+        self.layoutMAY = QHBoxLayout(self)
+        self.center_layout = QVBoxLayout()
         self.resize(500 , 200)
-        self.layoutMAY = QVBoxLayout(self)
         self.setupMonthAndYear()
 
     def setupMonthAndYear(self):
+
+        self.left_button = QPushButton('>')
+        self.right_button = QPushButton('<')
+        self.right_button.setFixedWidth(45)
+        self.left_button.setFixedWidth(45)
         
 
         year = datetime.date.today().year
@@ -101,12 +108,20 @@ class ShowMAY(QWidget):
  
         month_label = QLabel(MONTHS[month - 1])
         year_label = QLabel(f"{year}")
+        month_label.setAlignment(Qt.AlignCenter)
+        year_label.setAlignment(Qt.AlignCenter)
 
-        month_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        year_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.center_layout.addWidget(month_label)
+        self.center_layout.addWidget(year_label)
+        
 
-        self.layoutMAY.addWidget(month_label)
-        self.layoutMAY.addWidget(year_label)
+        
+        
+        self.layoutMAY.addWidget(self.right_button)
+        self.layoutMAY.addStretch()
+        self.layoutMAY.addLayout(self.center_layout)
+        self.layoutMAY.addStretch()
+        self.layoutMAY.addWidget(self.left_button)
 
 
 class CalendarGrid(QWidget):
@@ -127,7 +142,7 @@ class CalendarGrid(QWidget):
 
         for col , day_name in enumerate(days_week):
             label = QLabel(day_name)
-            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            label.setAlignment(Qt.AlignCenter)
             self.grid_layout.addWidget(label , 0 , col)
 
 
@@ -141,10 +156,7 @@ class CalendarGrid(QWidget):
 
                 if(matrix[row][col] != 0):
                     butt = QPushButton(f"{matrix[row][col].day}")
-                    butt.setSizePolicy(
-                        QSizePolicy.Policy.Expanding, 
-                        QSizePolicy.Policy.Expanding
-                    )
+                    butt.setSizePolicy(QSizePolicy.Expanding , QSizePolicy.Expanding)
                     self.grid_layout.addWidget(butt  , row + 1 , col)
                     row_buttons.append(butt)
 
