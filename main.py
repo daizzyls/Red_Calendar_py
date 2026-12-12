@@ -62,8 +62,12 @@ class MonthMatrix():
             for col in range (7):
                 if(current_matrix[row][col] == 0):
                     current_matrix[row][col] = next_matrix[0][col]
-
         
+        while len(current_matrix) < 6:
+            last_date = current_matrix[-1][-1]
+            extra_week = [last_date + timedelta(days=i + 1) for i in range(7)]
+            current_matrix.append(extra_week)
+
         return current_matrix
 
     @staticmethod
@@ -97,8 +101,8 @@ class ShowMAY(QWidget):
 
     def setupMonthAndYear(self):
 
-        self.left_button = QPushButton('>')
-        self.right_button = QPushButton('<')
+        self.left_button = QPushButton('<')
+        self.right_button = QPushButton('>')
         self.right_button.setFixedWidth(45)
         self.left_button.setFixedWidth(45)
         
@@ -114,57 +118,64 @@ class ShowMAY(QWidget):
         self.center_layout.addWidget(month_label)
         self.center_layout.addWidget(year_label)
         
-
-        
-        
-        self.layoutMAY.addWidget(self.right_button)
+        self.layoutMAY.addWidget(self.left_button)
         self.layoutMAY.addStretch()
         self.layoutMAY.addLayout(self.center_layout)
         self.layoutMAY.addStretch()
-        self.layoutMAY.addWidget(self.left_button)
+        self.layoutMAY.addWidget(self.right_button)
 
 
 class CalendarGrid(QWidget):
 
-    def __init__(self , rows : int = 6 , cols : int = 7):
+    def __init__(self , year : int , month : int , rows : int = 6 , cols : int = 7):
         super().__init__()
-
         self.rows = rows
         self.cols = cols
         self.buttons = []
-
         self.resize(200, 200)
         self.grid_layout = QGridLayout(self)
         self.setupGrid()
-
+        self.updateGrid(year , month)
+    
     def setupGrid(self):
-        
-
         for col , day_name in enumerate(days_week):
             label = QLabel(day_name)
             label.setAlignment(Qt.AlignCenter)
             self.grid_layout.addWidget(label , 0 , col)
 
-
-        curr_year = datetime.date.today().year
-        curr_month = datetime.date.today().month
-        matrix = MonthMatrix.getFullFilledMatrix(curr_year , curr_month)
-        
-        for row in range(len(matrix)):
+        for row in range(self.rows):
             row_buttons = []
             for col in range(self.cols):
-
-                if(matrix[row][col] != 0):
-                    butt = QPushButton(f"{matrix[row][col].day}")
-                    butt.setSizePolicy(QSizePolicy.Expanding , QSizePolicy.Expanding)
-                    self.grid_layout.addWidget(butt  , row + 1 , col)
-                    row_buttons.append(butt)
-
+                butt = QPushButton()
+                butt.setSizePolicy(QSizePolicy.Expanding , QSizePolicy.Expanding)
+                self.grid_layout.addWidget(butt  , row + 1 , col)
+                row_buttons.append(butt)
             self.buttons.append(row_buttons)
+
+    def updateGrid(self , year : int , month : int):
+        matrix = MonthMatrix.getFullFilledMatrix(year , month)
+        for row in range(self.rows):
+            for col in range(self.cols):
+                cell_date = matrix[row][col]
+                butt = self.buttons[row][col]
+                butt.setText(f"{cell_date.day}")
+
+                butt.setProperty("cell_date" , cell_date)
+
+                if cell_date.month == month:
+                    butt.setStyleSheet("color : black ; font-weight: bold;")
+                else:
+                    butt.setStyleSheet("color: grey ; font-weight: normal;")
+
+    
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
+
+        today = datetime.date.today()
+        self.curr_year = today.year
+        self.curr_month = today.month
 
         self.setWindowTitle("Calendar")
         self.resize(500 , 200)
@@ -172,7 +183,7 @@ class MainWindow(QMainWindow):
         container = QWidget()
         self.main_layout = QVBoxLayout(container)
 
-        self.grid = CalendarGrid()
+        self.grid = CalendarGrid(self.curr_year , self.curr_month)
         self.layout_may = ShowMAY()
 
         self.main_layout.addWidget(self.layout_may)
